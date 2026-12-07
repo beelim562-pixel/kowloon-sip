@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kowloon Sip — Artisanal Drinks (HK$)</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        matcha: {
+                            50: '#f3f8f2',
+                            100: '#e2efe0',
+                            500: '#5d8a55',
+                            600: '#497042',
+                            700: '#3a5835',
+                        },
+                        cocoa: {
+                            50: '#f9f5f3',
+                            100: '#efe5df',
+                            500: '#6f4e37',
+                            600: '#5a3e2b',
+                            700: '#463021',
+                        },
+                        lemon: {
+                            50: '#fefce8',
+                            100: '#fef9c3',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-stone-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="cup-soda" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-stone-900 leading-none">Kowloon Sip</h1>
+                    <p class="text-xs text-stone-500 font-medium mt-0.5">Craft Beverages • Prices in HK$</p>
+                </div>
+            </div>
+
+            <!-- Currency Badge & Mobile Cart Toggle -->
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    HKD (HK$)
+                </span>
+
+                <button id="mobile-cart-btn" onclick="toggleMobileCart(true)" class="lg:hidden relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold shadow-sm hover:bg-stone-800 active:scale-95 transition">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span>Order</span>
+                    <span id="mobile-cart-badge" class="ml-0.5 px-1.5 py-0.5 text-xs font-bold bg-emerald-500 text-white rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-max max-w-[90vw]"></div>
+
+    <!-- Main Content Layout -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+
+            <!-- Left Column: Drink Menu -->
+            <section class="w-full lg:w-2/3 space-y-6">
+                <!-- Hero Banner -->
+                <div class="rounded-2xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-stone-900 text-white p-6 sm:p-8 shadow-md relative overflow-hidden">
+                    <div class="relative z-10 max-w-lg">
+                        <span class="inline-block px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-sm text-emerald-100 text-xs font-semibold uppercase tracking-wider mb-3">
+                            Freshly Chilled • Instant Pickup
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                            Beat the Hong Kong Heat
+                        </h2>
+                        <p class="text-emerald-100/90 text-sm sm:text-base leading-relaxed">
+                            Customize your ice and sweetness levels to perfection. Crafted to order from HK$1.
+                        </p>
+                    </div>
+                    <!-- Decorative Background Circles -->
+                    <div class="absolute -right-10 -bottom-10 w-48 h-48 rounded-full bg-emerald-500/20 blur-2xl pointer-events-none"></div>
+                    <div class="absolute right-12 -top-12 w-36 h-36 rounded-full bg-amber-400/10 blur-xl pointer-events-none"></div>
+                </div>
+
+                <!-- Section Title -->
+                <div class="flex items-center justify-between pt-1">
+                    <h3 class="font-display text-lg sm:text-xl font-bold text-stone-900">Signature Cold Drinks</h3>
+                    <span class="text-xs font-medium text-stone-500">3 items available</span>
+                </div>
+
+                <!-- Drinks Grid -->
+                <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Drink cards will be rendered here via JS -->
+                </div>
+            </section>
+
+            <!-- Right Column: Sticky Order Summary (Desktop) & Slide-Over Drawer (Mobile) -->
+            <aside id="cart-drawer-backdrop" onclick="if(event.target === this) toggleMobileCart(false)" class="fixed inset-0 z-40 bg-stone-900/50 backdrop-blur-xs hidden lg:block lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:w-1/3 lg:sticky lg:top-24 transition-opacity">
+                <div id="cart-panel" class="ml-auto w-full max-w-md lg:max-w-none h-full lg:h-auto bg-white lg:rounded-2xl border-l lg:border border-stone-200 shadow-xl lg:shadow-sm flex flex-col justify-between overflow-hidden">
+                    
+                    <!-- Cart Header -->
+                    <div class="p-5 border-b border-stone-100 flex items-center justify-between bg-stone-50/60">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-stone-900 text-white flex items-center justify-center">
+                                <i data-lucide="receipt" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-base text-stone-900">Your Order</h3>
+                                <p id="cart-item-count-label" class="text-xs text-stone-500">0 drinks selected</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="clear-cart-btn" onclick="clearCart()" class="hidden text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition">
+                                Clear All
+                            </button>
+                            <button onclick="toggleMobileCart(false)" class="lg:hidden p-2 rounded-lg text-stone-500 hover:bg-stone-100" aria-label="Close Cart">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cart Items Scrollable Area -->
+                    <div id="cart-items-container" class="p-5 flex-1 overflow-y-auto max-h-[45vh] lg:max-h-[340px] space-y-3">
+                        <!-- Empty State or Cart Items rendered via JS -->
+                    </div>
+
+                    <!-- Checkout Form & Total Footer -->
+                    <div class="p-5 bg-stone-50 border-t border-stone-200/80 space-y-4">
+                        <!-- Customer Name / Table Number -->
+                        <div>
+                            <label for="customer-info" class="block text-xs font-semibold text-stone-700 uppercase tracking-wider mb-1.5">
+                                Customer Name or Table #
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-stone-400 pointer-events-none">
+                                    <i data-lucide="user" class="w-4 h-4"></i>
+                                </span>
+                                <input type="text" id="customer-info" placeholder="e.g. Alex / Table 4" class="w-full pl-9 pr-3 py-2.5 bg-white border border-stone-300 rounded-xl text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition">
+                            </div>
+                            <p id="customer-error" class="hidden text-xs text-rose-600 font-medium mt-1">Please enter your name or table number.</p>
+                        </div>
+
+                        <!-- Subtotal & Total -->
+                        <div class="space-y-1.5 pt-1 border-t border-stone-200/70">
+                            <div class="flex justify-between text-xs text-stone-500">
+                                <span>Service Charge (0%)</span>
+                                <span>HK$0</span>
+                            </div>
+                            <div class="flex justify-between items-baseline">
+                                <span class="text-sm font-bold text-stone-900">Total (HKD)</span>
+                                <span id="cart-total-amount" class="font-display text-2xl font-extrabold text-emerald-700">HK$0</span>
+                            </div>
+                        </div>
+
+                        <!-- Place Order Button -->
+                        <button id="place-order-btn" onclick="placeOrder()" disabled class="w-full py-3.5 px-4 rounded-xl bg-emerald-700 text-white font-semibold text-sm shadow-sm hover:bg-emerald-800 disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed active:scale-[0.99] transition flex items-center justify-center gap-2">
+                            <span>Place Order</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Order Confirmation Receipt Modal -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+            <!-- Receipt Top Banner -->
+            <div class="bg-emerald-700 text-white p-6 text-center relative">
+                <div class="w-12 h-12 rounded-full bg-white/20 mx-auto flex items-center justify-center mb-3">
+                    <i data-lucide="check-circle-2" class="w-7 h-7 text-white"></i>
+                </div>
+                <h3 class="font-display text-xl font-bold">Order Confirmed!</h3>
+                <p class="text-emerald-100 text-xs mt-1">Your drinks are being prepared right now.</p>
+            </div>
+
+            <!-- Receipt Details -->
+            <div class="p-6 space-y-4">
+                <div class="flex justify-between items-center bg-stone-50 p-3.5 rounded-xl border border-stone-200/80">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider font-semibold text-stone-400">Order Number</p>
+                        <p id="receipt-order-number" class="font-display font-extrabold text-lg text-stone-900">#HK-1042</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[11px] uppercase tracking-wider font-semibold text-stone-400">Customer / Table</p>
+                        <p id="receipt-customer" class="font-semibold text-sm text-stone-800">Table 4</p>
+                    </div>
+                </div>
+
+                <!-- Itemized List -->
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2">Order Summary</p>
+                    <div id="receipt-items" class="space-y-2.5 max-h-48 overflow-y-auto pr-1 text-sm">
+                        <!-- Receipt rows injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Total Paid -->
+                <div class="pt-3 border-t border-dashed border-stone-300 flex justify-between items-center">
+                    <span class="font-bold text-stone-700">Total Amount</span>
+                    <span id="receipt-total" class="font-display text-2xl font-extrabold text-emerald-700">HK$0</span>
+                </div>
+
+                <div class="text-center text-xs text-stone-400 pt-1" id="receipt-timestamp"></div>
+
+                <!-- Action Button -->
+                <button onclick="closeReceiptModal()" class="w-full py-3 px-4 rounded-xl bg-stone-900 text-white font-semibold text-sm hover:bg-stone-800 transition">
+                    Start New Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        /**
+         * Drink Menu Data priced in Hong Kong Dollars (HK$)
+         * Includes custom inline SVG cup illustrations for sharp, zero-dependency visuals.
+         */
+        const DRINKS = [
+            {
+                id: 'iced-matcha-latte',
+                name: 'Iced Matcha Latte',
+                price: 5,
+                description: 'Ceremonial Uji matcha whisked and layered over chilled fresh milk and crystal ice.',
+                badge: 'Bestseller',
+                accentBg: 'bg-matcha-50',
+                accentBorder: 'border-matcha-100',
+                badgeBg: 'bg-emerald-100 text-emerald-800',
+                svg: `
+                    <svg viewBox="0 0 120 140" class="w-24 h-28 mx-auto drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Straw -->
+                        <rect x="68" y="8" width="7" height="45" rx="3.5" transform="rotate(14 68 8)" fill="#3a5835"/>
+                        <!-- Cup Body -->
+                        <path d="M28 42H92L84 126C83.5 130.5 79.8 134 75.2 134H44.8C40.2 134 36.5 130.5 36 126L28 42Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                        <!-- Milk Bottom Layer -->
+                        <path d="M32.5 84H87.5L83.8 124C83.4 128 80 131 76 131H44C40 131 36.6 128 36.2 124L32.5 84Z" fill="#f8fafc"/>
+                        <!-- Matcha Top Layer -->
+                        <path d="M29.8 54H90.2L87.5 86C74 90 46 82 32.5 86L29.8 54Z" fill="#5d8a55"/>
+                        <!-- Ice Cubes -->
+                        <rect x="40" y="58" width="14" height="14" rx="3" transform="rotate(-12 40 58)" fill="#a7f3d0" fill-opacity="0.55" stroke="#ffffff" stroke-width="1.2"/>
+                        <rect x="62" y="61" width="15" height="15" rx="3" transform="rotate(10 62 61)" fill="#a7f3d0" fill-opacity="0.55" stroke="#ffffff" stroke-width="1.2"/>
+                        <!-- Cup Rim -->
+                        <rect x="24" y="38" width="72" height="6" rx="3" fill="#e2e8f0"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'iced-chocolate',
+                name: 'Iced Chocolate',
+                price: 2,
+                description: 'Rich, velvety dark cocoa blended with cold milk and topped with a silky chocolate swirl.',
+                badge: 'Classic',
+                accentBg: 'bg-cocoa-50',
+                accentBorder: 'border-cocoa-100',
+                badgeBg: 'bg-amber-100 text-amber-900',
+                svg: `
+                    <svg viewBox="0 0 120 140" class="w-24 h-28 mx-auto drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Straw -->
+                        <rect x="68" y="8" width="7" height="45" rx="3.5" transform="rotate(14 68 8)" fill="#463021"/>
+                        <!-- Cup Body -->
+                        <path d="M28 42H92L84 126C83.5 130.5 79.8 134 75.2 134H44.8C40.2 134 36.5 130.5 36 126L28 42Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                        <!-- Chocolate Liquid -->
+                        <path d="M29.8 54H90.2L83.8 124C83.4 128 80 131 76 131H44C40 131 36.6 128 36.2 124L29.8 54Z" fill="#6f4e37"/>
+                        <!-- Creamy Foam Top -->
+                        <path d="M29.5 52H90.5L89.8 60C75 63 45 57 30.2 60L29.5 52Z" fill="#d6c3b6"/>
+                        <!-- Ice Cubes -->
+                        <rect x="42" y="65" width="14" height="14" rx="3" transform="rotate(8 42 65)" fill="#ffffff" fill-opacity="0.3" stroke="#ffffff" stroke-width="1.2"/>
+                        <rect x="63" y="72" width="14" height="14" rx="3" transform="rotate(-15 63 72)" fill="#ffffff" fill-opacity="0.3" stroke="#ffffff" stroke-width="1.2"/>
+                        <!-- Cup Rim -->
+                        <rect x="24" y="38" width="72" height="6" rx="3" fill="#e2e8f0"/>
+                    </svg>
+                `
+            },
+            {
+                id: 'iced-lemon-soda',
+                name: 'Iced Lemon Soda',
+                price: 1,
+                description: 'Zesty hand-pressed yellow lemon slices over sparkling soda water — a true HK classic!',
+                badge: 'Best Value',
+                accentBg: 'bg-lemon-50',
+                accentBorder: 'border-lemon-100',
+                badgeBg: 'bg-yellow-100 text-yellow-800',
+                svg: `
+                    <svg viewBox="0 0 120 140" class="w-24 h-28 mx-auto drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Straw -->
+                        <rect x="68" y="8" width="7" height="45" rx="3.5" transform="rotate(14 68 8)" fill="#ca8a04"/>
+                        <!-- Cup Body -->
+                        <path d="M28 42H92L84 126C83.5 130.5 79.8 134 75.2 134H44.8C40.2 134 36.5 130.5 36 126L28 42Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+                        <!-- Sparkling Citrus Soda -->
+                        <path d="M29.8 54H90.2L83.8 124C83.4 128 80 131 76 131H44C40 131 36.6 128 36.2 124L29.8 54Z" fill="#fef08a" fill-opacity="0.75"/>
+                        <!-- Lemon Slice -->
+                        <circle cx="52" cy="84" r="14" fill="#facc15" stroke="#fef9c3" stroke-width="2.5"/>
+                        <line x1="52" y1="70" x2="52" y2="98" stroke="#fef9c3" stroke-width="1.5"/>
+                        <line x1="38" y1="84" x2="66" y2="84" stroke="#fef9c3" stroke-width="1.5"/>
+                        <!-- Fizz Bubbles -->
+                        <circle cx="72" cy="70" r="2.5" fill="#ffffff"/>
+                        <circle cx="68" cy="95" r="2" fill="#ffffff"/>
+                        <circle cx="45" cy="110" r="2.5" fill="#ffffff"/>
+                        <circle cx="74" cy="112" r="1.8" fill="#ffffff"/>
+                        <!-- Ice Cube -->
+                        <rect x="62" y="58" width="14" height="14" rx="3" transform="rotate(12 62 58)" fill="#ffffff" fill-opacity="0.6" stroke="#ffffff" stroke-width="1.2"/>
+                        <!-- Cup Rim -->
+                        <rect x="24" y="38" width="72" height="6" rx="3" fill="#e2e8f0"/>
+                    </svg>
+                `
+            }
+        ];
+
+        // State for card selections (quantity, ice, sugar before adding to cart)
+        const cardState = {};
+        DRINKS.forEach(drink => {
+            cardState[drink.id] = {
+                qty: 1,
+                ice: 'Regular Ice',
+                sugar: 'Regular Sweet'
+            };
+        });
+
+        // Cart state: array of { key, drinkId, name, price, ice, sugar, qty }
+        let cart = [];
+        let orderCounter = 1042;
+
+        /**
+         * Renders all drink cards on the menu
+         */
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = DRINKS.map(drink => {
+                const state = cardState[drink.id];
+                return `
+                    <article class="bg-white rounded-2xl border border-stone-200/90 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between overflow-hidden">
+                        <!-- Visual Top Header -->
+                        <div class="${drink.accentBg} border-b ${drink.accentBorder} p-5 relative">
+                            <div class="flex justify-between items-start mb-1">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide ${drink.badgeBg}">
+                                    ${drink.badge}
+                                </span>
+                                <span class="font-display font-extrabold text-xl text-stone-900 bg-white px-3 py-1 rounded-xl shadow-2xs border border-stone-200/70">
+                                    HK$${drink.price}
+                                </span>
+                            </div>
+                            <div class="py-2">
+                                ${drink.svg}
+                            </div>
+                        </div>
+
+                        <!-- Details & Customization Controls -->
+                        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <h4 class="font-display font-bold text-lg text-stone-900">${drink.name}</h4>
+                                <p class="text-xs text-stone-500 mt-1 leading-relaxed">${drink.description}</p>
+                            </div>
+
+                            <!-- Ice & Sweetness Selectors -->
+                            <div class="space-y-2.5 pt-2 border-t border-stone-100">
+                                <!-- Ice Level -->
+                                <div>
+                                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1">Ice Level</span>
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        ${['Regular Ice', 'Less Ice'].map(option => `
+                                            <button type="button"
+                                                onclick="setCardOption('${drink.id}', 'ice', '${option}')"
+                                                class="py-1.5 px-2 rounded-lg text-xs font-medium border transition ${
+                                                    state.ice === option
+                                                    ? 'bg-stone-900 text-white border-stone-900'
+                                                    : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
+                                                }">
+                                                ${option}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+
+                                <!-- Sugar Level -->
+                                <div>
+                                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-1">Sweetness</span>
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        ${['Regular Sweet', 'Less Sweet'].map(option => `
+                                            <button type="button"
+                                                onclick="setCardOption('${drink.id}', 'sugar', '${option}')"
+                                                class="py-1.5 px-2 rounded-lg text-xs font-medium border transition ${
+                                                    state.sugar === option
+                                                    ? 'bg-stone-900 text-white border-stone-900'
+                                                    : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
+                                                }">
+                                                ${option}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quantity Selector & Add to Order Button -->
+                            <div class="flex items-center gap-2.5 pt-2">
+                                <div class="flex items-center bg-stone-100 rounded-xl p-1 border border-stone-200">
+                                    <button type="button" onclick="updateCardQty('${drink.id}', -1)" aria-label="Decrease quantity" class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-700 hover:bg-white hover:shadow-2xs active:scale-95 transition font-bold">
+                                        −
+                                    </button>
+                                    <span class="w-8 text-center text-sm font-bold text-stone-900">${state.qty}</span>
+                                    <button type="button" onclick="updateCardQty('${drink.id}', 1)" aria-label="Increase quantity" class="w-8 h-8 rounded-lg flex items-center justify-center text-stone-700 hover:bg-white hover:shadow-2xs active:scale-95 transition font-bold">
+                                        +
+                                    </button>
+                                </div>
+
+                                <button type="button" onclick="addToCart('${drink.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-xs active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    <span>Add • HK$${drink.price * state.qty}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        /**
+         * Updates ice or sugar selection on a menu card
+         */
+        function setCardOption(drinkId, field, value) {
+            cardState[drinkId][field] = value;
+            renderMenu();
+        }
+
+        /**
+         * Updates quantity selector on a menu card
+         */
+        function updateCardQty(drinkId, delta) {
+            const nextQty = cardState[drinkId].qty + delta;
+            if (nextQty >= 1 && nextQty <= 20) {
+                cardState[drinkId].qty = nextQty;
+                renderMenu();
+            }
+        }
+
+        /**
+         * Adds configured drink to the shopping cart
+         */
+        function addToCart(drinkId) {
+            const drink = DRINKS.find(d => d.id === drinkId);
+            const config = cardState[drinkId];
+            if (!drink) return;
+
+            // Unique key combines drink ID + ice + sugar customization
+            const itemKey = `${drink.id}|${config.ice}|${config.sugar}`;
+            const existing = cart.find(item => item.key === itemKey);
+
+            if (existing) {
+                existing.qty += config.qty;
+            } else {
+                cart.push({
+                    key: itemKey,
+                    drinkId: drink.id,
+                    name: drink.name,
+                    price: drink.price,
+                    ice: config.ice,
+                    sugar: config.sugar,
+                    qty: config.qty
+                });
+            }
+
+            const addedQty = config.qty;
+            // Reset card quantity back to 1 after adding
+            cardState[drinkId].qty = 1;
+            renderMenu();
+            renderCart();
+            showToast(`Added ${addedQty}× ${drink.name} (HK$${drink.price * addedQty})`);
+        }
+
+        /**
+         * Adjusts quantity directly inside the cart or removes if 0
+         */
+        function updateCartItemQty(itemKey, delta) {
+            const index = cart.findIndex(i => i.key === itemKey);
+            if (index === -1) return;
+
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            renderCart();
+        }
+
+        /**
+         * Removes a specific line item from the cart
+         */
+        function removeCartItem(itemKey) {
+            cart = cart.filter(i => i.key !== itemKey);
+            renderCart();
+        }
+
+        /**
+         * Clears the entire cart
+         */
+        function clearCart() {
+            cart = [];
+            renderCart();
+            showToast('Order cleared');
+        }
+
+        /**
+         * Renders the interactive Cart / Order Summary
+         */
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total-amount');
+            const countLabel = document.getElementById('cart-item-count-label');
+            const mobileBadge = document.getElementById('mobile-cart-badge');
+            const clearBtn = document.getElementById('clear-cart-btn');
+            const placeOrderBtn = document.getElementById('place-order-btn');
+
+            const totalDrinks = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalCost = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            totalEl.textContent = `HK$${totalCost}`;
+            countLabel.textContent = `${totalDrinks} ${totalDrinks === 1 ? 'drink' : 'drinks'} selected`;
+            mobileBadge.textContent = totalDrinks;
+
+            if (cart.length === 0) {
+                clearBtn.classList.add('hidden');
+                placeOrderBtn.disabled = true;
+                container.innerHTML = `
+                    <div class="py-10 text-center space-y-2.5">
+                        <div class="w-12 h-12 rounded-2xl bg-stone-100 text-stone-400 mx-auto flex items-center justify-center">
+                            <i data-lucide="cup-soda" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-stone-700">Your order is empty</p>
+                        <p class="text-xs text-stone-400 max-w-[210px] mx-auto">Select a drink from the menu to start building your order.</p>
+                    </div>
+                `;
+            } else {
+                clearBtn.classList.remove('hidden');
+                placeOrderBtn.disabled = false;
+                container.innerHTML = cart.map(item => `
+                    <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200/80 flex items-start justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <h5 class="font-semibold text-sm text-stone-900 truncate">${item.name}</h5>
+                            </div>
+                            <p class="text-[11px] text-stone-500 mt-0.5">${item.ice} • ${item.sugar}</p>
+                            <p class="text-xs font-bold text-emerald-700 mt-1">HK$${item.price * item.qty} <span class="text-[11px] font-normal text-stone-400">(HK$${item.price} ea)</span></p>
+                        </div>
+
+                        <div class="flex flex-col items-end gap-2">
+                            <button onclick="removeCartItem('${item.key}')" aria-label="Remove item" class="text-stone-400 hover:text-rose-600 transition p-0.5">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <div class="flex items-center bg-white rounded-lg border border-stone-200 p-0.5">
+                                <button onclick="updateCartItemQty('${item.key}', -1)" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold text-stone-700 hover:bg-stone-100">−</button>
+                                <span class="w-6 text-center text-xs font-bold text-stone-900">${item.qty}</span>
+                                <button onclick="updateCartItemQty('${item.key}', 1)" class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold text-stone-700 hover:bg-stone-100">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            lucide.createIcons();
+        }
+
+        /**
+         * Toggles the mobile cart drawer visibility
+         */
+        function toggleMobileCart(show) {
+            const backdrop = document.getElementById('cart-drawer-backdrop');
+            if (show) {
+                backdrop.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
+            } else {
+                backdrop.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
+            }
+        }
+
+        /**
+         * Validates input and opens the Order Confirmation Receipt Modal
+         */
+        function placeOrder() {
+            if (cart.length === 0) return;
+
+            const customerInput = document.getElementById('customer-info');
+            const customerError = document.getElementById('customer-error');
+            const customerName = customerInput.value.trim();
+
+            if (!customerName) {
+                customerError.classList.remove('hidden');
+                customerInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+                customerInput.focus();
+                return;
+            }
+
+            customerError.classList.add('hidden');
+            customerInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+
+            // Populate Receipt Modal
+            orderCounter += 1;
+            const totalCost = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            document.getElementById('receipt-order-number').textContent = `#HK-${orderCounter}`;
+            document.getElementById('receipt-customer').textContent = customerName;
+            document.getElementById('receipt-total').textContent = `HK$${totalCost}`;
+            document.getElementById('receipt-timestamp').textContent = new Date().toLocaleString('en-HK', {
+                dateStyle: 'medium',
+                timeStyle: 'short'
+            });
+
+            document.getElementById('receipt-items').innerHTML = cart.map(item => `
+                <div class="flex justify-between items-start py-1.5 border-b border-stone-100 last:border-none">
+                    <div>
+                        <p class="font-semibold text-stone-800">${item.qty}× ${item.name}</p>
+                        <p class="text-xs text-stone-400">${item.ice}, ${item.sugar}</p>
+                    </div>
+                    <span class="font-bold text-stone-900">HK$${item.price * item.qty}</span>
+                </div>
+            `).join('');
+
+            // Close mobile drawer if open & show receipt modal
+            toggleMobileCart(false);
+            const modal = document.getElementById('receipt-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Reset cart and input for next customer
+            cart = [];
+            customerInput.value = '';
+            renderCart();
+            lucide.createIcons();
+        }
+
+        /**
+         * Closes the Order Confirmation Receipt Modal
+         */
+        function closeReceiptModal() {
+            const modal = document.getElementById('receipt-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * Displays a brief non-blocking toast notification
+         */
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-2.5 rounded-xl bg-stone-900 text-white text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2200);
+        }
+
+        // Initialize UI on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMenu();
+            renderCart();
+        });
+    </script>
+</body>
+</html>
